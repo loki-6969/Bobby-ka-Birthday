@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOBTEA TIMES: Happy Birthday, Bobby!</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Playfair Display and Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Define the custom "Desi-Chic" palette
+                        'ivory': '#fcfcfc',
+                        'sage': '#6b8e76',
+                        'soft-gold': '#d4af37',
+                        'velvet-maroon': '#800000', // For the envelope
+                    },
+                    fontFamily: {
+                        // Apply the requested fonts
+                        heading: ['Playfair Display', 'serif'],
+                        body: ['Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Desi-Chic Color Palette & Typography */
+        :root {
+            --envelope-color: #800000; /* Deep Velvet Maroon */
+            --paper-color: #f7f3e8; /* Soft Cream */
+            --accent-gold: #d4af37; /* Soft Gold */
+            --text-color: #333;
+            /* Petal Colors */
+            --petal-1: #6b8e76; /* Sage */
+            --petal-2: #d4af37; /* Soft Gold */
+            --petal-3: #800000; /* Velvet Maroon */
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #fcfcfc; /* Ivory base */
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            padding: 20px;
+            overflow-x: hidden; /* Prevent horizontal scroll on mobile */
+        }
+
+        /* --- Masthead Styling (Reused from previous request) --- */
+        .masthead-line {
+            height: 1px;
+            background-color: #6b8e76; /* Sage color */
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- Envelope Structure --- */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            perspective: 1000px; 
+            margin-bottom: 50px;
+            z-index: 100; /* Ensure envelope is on top */
+        }
+
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s, box-shadow 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .envelope-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--envelope-color);
+            border-radius: 8px;
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        .back-flap {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--envelope-color);
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        /* Top triangular flap, covering the opening */
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #a83232; /* Lighter maroon for subtle contrast */
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out;
+            z-index: 30;
+        }
+
+        /* Gold Seal Accent */
+        .gold-seal {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translate(-50%, 0);
+            width: 30px;
+            height: 30px;
+            background-color: var(--accent-gold);
+            border-radius: 50%;
+            z-index: 40;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Photo Card Inside --- */
+        .letter {
+            position: absolute;
+            top: 5px; 
+            left: 5px;
+            width: 290px; 
+            height: 190px;
+            background-color: var(--paper-color);
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            z-index: 5;
+            padding: 20px;
+            box-sizing: border-box;
+            transform: translateY(0) scale(0.9);
+            transition: transform 0.8s ease-in-out, z-index 0.8s, opacity 0.3s;
+            opacity: 0; 
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Playfair Display', serif;
+            color: var(--sage);
+            font-weight: 700;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        /* --- OPEN STATE ANIMATION --- */
+        .envelope-wrapper.open .envelope-front::before {
+            transform: rotateX(180deg);
+            z-index: 15;
+        }
+
+        .envelope-wrapper.open .gold-seal {
+            opacity: 0;
+            transform: translate(-50%, -20px) scale(0.5);
+            transition: opacity 0.2s, transform 0.5s;
+        }
+
+        .envelope-wrapper.open .letter {
+            /* Letter only slides out slightly to act as a handle */
+            transform: translateY(-50px) scale(1); 
+            opacity: 1;
+            z-index: 60;
+        }
+
+        /* --- Flower Fall Styling --- */
+        @keyframes flower-fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .flower-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1000;
+            display: none; /* Controlled by JS */
+        }
+        
+        .petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            font-size: 16px;
+            line-height: 1;
+            text-align: center;
+            opacity: 0;
+            top: -100px; /* Start above the screen */
+        }
+
+        .animate-flowers {
+            display: block;
+        }
+        .animate-flowers .petal {
+            animation-name: flower-fall;
+            animation-duration: 5s; /* Slow, aesthetic fall */
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+            /* Randomized initial horizontal position and delay will be set by JS */
+            opacity: 1; 
+        }
+
+        /* --- Photo Gallery Container (The actual reveal) --- */
+        .gallery-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #fcfcfc;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+            padding: 80px 20px 40px 20px;
+            transform: translateY(100vh); /* Start off-screen below */
+        }
+
+        .envelope-wrapper.open ~ .gallery-container {
+            /* Once envelope is opened, slide the gallery up and fade in */
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            transition: opacity 1s 0.7s, transform 1s 0.7s;
+        }
+        
+        /* UPDATED: Use repeat(auto-fit, minmax(200px, 1fr)) to make images larger and more fluid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Increased min size to 200px */
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            /* Aspect ratio remains 1:1 for perfect squares */
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(107, 142, 118, 0.4); /* Sage shadow */
+            transition: transform 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.5); /* Gold shadow on hover */
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(10%) contrast(105%); /* Subtle filter for premium look */
+        }
+
+        /* Instruction Text */
+        .instruction {
+            position: fixed; 
+            bottom: 20px;
+            font-size: 14px;
+            color: var(--accent-gold);
+            background: #fff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            animation: pulse 1.5s infinite;
+            font-weight: 600;
+            z-index: 110;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Flower Container (hidden by default) -->
+    <div id="flower-container" class="flower-container">
+        <!-- JS will populate this with petal elements -->
+    </div>
+
+
+    <div class="max-w-4xl mx-auto py-8 text-center">
+        <!-- 1. BOBTEA TIMES Masthead (Newspaper Style) -->
+        <header class="text-center mb-12">
+            <div class="text-xs sm:text-sm tracking-widest uppercase text-sage font-body font-light mb-1">
+                A Special Edition for a Star
+            </div>
+            <div class="masthead-line w-full max-w-lg mx-auto"></div>
+            <h1 class="font-heading text-4xl sm:text-6xl font-extrabold text-gray-800 my-4 leading-none">
+                BOBTEA TIMES
+            </h1>
+            <div class="flex justify-center items-center text-xs sm:text-sm font-body text-gray-500 mb-2">
+                <span class="text-soft-gold mx-2">Lumière Edition</span> | 
+                <span class="text-sage mx-2">The Day of Radiance</span>
+            </div>
+            <div class="masthead-line w-full max-w-lg mx-auto"></div>
+        </header>
+    </div>
+
+    <!-- 2. Interactive Envelope -->
+    <div class="envelope-wrapper">
+        <div class="envelope">
+            <div class="envelope-front">
+                <div class="gold-seal"></div>
+            </div>
+            <div class="back-flap"></div>
+            <div class="letter">
+                <p class="text-3xl">Click for the Reveal!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="instruction">
+        <p>Click the elegant envelope to pull out the surprise...</p>
+    </div>
+
+    <!-- 3. Photo Gallery Container (Initially hidden, revealed on click) -->
+    <div class="gallery-container max-w-5xl mx-auto">
+        
+        <!-- Filmy Write-up Announcement -->
+        <main class="text-center mb-16 px-4">
+            <h2 class="font-heading text-4xl sm:text-5xl font-semibold mb-4 text-gray-900 leading-tight">
+                <span class="text-sage">Happy Birthday, Bobby!</span> A Collection of Moments.
+            </h2>
+            <p class="text-lg font-body text-gray-600 max-w-3xl mx-auto">
+                In a cinematic turn of fate, the universe conspires once more to celebrate the arrival of its favorite protagonist. This gallery is a reel of the best scenes—may your new year be even grander.
+            </p>
+        </main>
+
+        <!-- The 12-Photo Grid -->
+        <div class="gallery-grid mb-24">
+            <!-- Placeholders for 12 images -->
+            <!-- IMPORTANT: REPLACE THESE PLACEHOLDER URLs WITH YOUR ACTUAL IMAGE LINKS -->
+            
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+1" alt="Placeholder 1 (Sage Theme)" onerror="this.src='https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+1';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/d4af37/ffffff?text=Moment+2" alt="Placeholder 2 (Gold Theme)" onerror="this.src='https://placehold.co/600x600/d4af37/ffffff?text=Moment+2';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/f7f3e8/800000?text=Moment+3" alt="Placeholder 3 (Cream/Maroon Theme)" onerror="this.src='https://placehold.co/600x600/f7f3e8/800000?text=Moment+3';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/d4af37/ffffff?text=Moment+4" alt="Placeholder 4 (Gold Theme)" onerror="this.src='https://placehold.co/600x600/d4af37/ffffff?text=Moment+4';">
+            </div>
+            
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+5" alt="Placeholder 5 (Sage Theme)" onerror="this.src='https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+5';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/fcfcfc/6b8e76?text=Moment+6" alt="Placeholder 6 (Ivory/Sage Theme)" onerror="this.src='https://placehold.co/600x600/fcfcfc/6b8e76?text=Moment+6';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/800000/f7f3e8?text=Moment+7" alt="Placeholder 7 (Maroon Theme)" onerror="this.src='https://placehold.co/600x600/800000/f7f3e8?text=Moment+7';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+8" alt="Placeholder 8 (Sage Theme)" onerror="this.src='https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+8';">
+            </div>
+
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/fcfcfc/d4af37?text=Moment+9" alt="Placeholder 9 (Ivory/Gold Theme)" onerror="this.src='https://placehold.co/600x600/fcfcfc/d4af37?text=Moment+9';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/d4af37/ffffff?text=Moment+10" alt="Placeholder 10 (Gold Theme)" onerror="this.src='https://placehold.co/600x600/d4af37/ffffff?text=Moment+10';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+11" alt="Placeholder 11 (Sage Theme)" onerror="this.src='https://placehold.co/600x600/6b8e76/fcfcfc?text=Moment+11';">
+            </div>
+            <div class="gallery-item">
+                <img src="https://placehold.co/600x600/800000/f7f3e8?text=Moment+12" alt="Placeholder 12 (Maroon Theme)" onerror="this.src='https://placehold.co/600x600/800000/f7f3e8?text=Moment+12';">
+            </div>
+
+        </div>
+        
+        <!-- 4. Message Board Section -->
+        <section class="max-w-3xl mx-auto mt-24 p-6 bg-white border border-sage/30 rounded-xl shadow-xl shadow-sage/10">
+            <h3 class="font-heading text-3xl text-center mb-6 text-sage">Leave a Birthday Wish!</h3>
+            <p class="text-center text-sm mb-6 text-gray-500">Your User ID: <span id="user-id-display" class="font-mono text-xs text-soft-gold">Loading...</span></p>
+
+            <!-- Message Input Form -->
+            <form id="message-form" class="flex flex-col sm:flex-row gap-4 mb-10">
+                <input type="text" id="message-text" placeholder="Type your elegant birthday message here..." 
+                       class="flex-grow p-3 border-2 border-sage/50 rounded-lg focus:ring-soft-gold focus:border-soft-gold font-body text-sm transition" required>
+                <button type="submit" 
+                        class="bg-sage text-white font-semibold py-3 px-6 rounded-lg hover:bg-sage/80 transition shadow-md shadow-sage/30">
+                    Send Wish
+                </button>
+            </form>
+
+            <!-- Message Display Area -->
+            <div id="messages-list" class="space-y-4">
+                <p id="loading-indicator" class="text-center text-gray-400">Loading messages...</p>
+            </div>
+            <p id="error-message" class="text-center text-red-500 mt-4 hidden">An error occurred while loading messages.</p>
+
+        </section>
+
+        <footer class="text-center mt-16 pb-8 text-sm text-gray-400 font-body tracking-wider">
+            &copy; The Bobtea Times. All Moments Captured.
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, onSnapshot, collection, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- 1. Global Variables and Initialization ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        let app, db, auth, userId;
+        let isAuthReady = false;
+
+        const messageCollectionPath = `artifacts/${appId}/public/data/bobby_messages`;
+
+        // --- Flower Animation Setup ---
+        const flowerContainer = document.getElementById('flower-container');
+        const petalSymbols = ['🌸', '✨', '🌼', '⭐', '💖', '🏵️'];
+        const petalColors = ['var(--petal-1)', 'var(--petal-2)', 'var(--petal-3)'];
+        const NUM_FLOWERS = 30;
+
+        function createFlowers() {
+            flowerContainer.innerHTML = '';
+            for (let i = 0; i < NUM_FLOWERS; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                
+                // Randomize symbol, color, size, and starting position
+                petal.textContent = petalSymbols[Math.floor(Math.random() * petalSymbols.length)];
+                petal.style.color = petalColors[Math.floor(Math.random() * petalColors.length)];
+                petal.style.fontSize = `${14 + Math.random() * 10}px`;
+                
+                petal.style.left = `${Math.random() * 100}vw`;
+                petal.style.animationDelay = `${Math.random() * 4}s`; // Stagger the fall
+                petal.style.animationDuration = `${4 + Math.random() * 3}s`; // Vary speed
+
+                flowerContainer.appendChild(petal);
+            }
+        }
+
+        // --- 2. Firebase Setup Function ---
+        async function setupFirebase() {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                await new Promise(resolve => {
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            userId = user.uid;
+                        } else if (initialAuthToken) {
+                            // Use custom token if provided
+                            try {
+                                const userCredential = await signInWithCustomToken(auth, initialAuthToken);
+                                userId = userCredential.user.uid;
+                            } catch (error) {
+                                console.error("Custom token sign-in failed. Signing in anonymously.", error);
+                                const userCredential = await signInAnonymously(auth);
+                                userId = userCredential.user.uid;
+                            }
+                        } else {
+                            // Fallback to anonymous sign-in
+                            const userCredential = await signInAnonymously(auth);
+                            userId = userCredential.user.uid;
+                        }
+
+                        // Display User ID
+                        const userIdDisplay = document.getElementById('user-id-display');
+                        if (userIdDisplay) userIdDisplay.textContent = userId;
+
+                        isAuthReady = true;
+                        resolve();
+                    });
+                });
+
+                // Start listening for messages after authentication is ready
+                loadMessages();
+
+            } catch (error) {
+                console.error("Firebase Initialization Failed:", error);
+                document.getElementById('error-message').textContent = "Failed to connect to the message board.";
+                document.getElementById('error-message').classList.remove('hidden');
+                document.getElementById('loading-indicator').style.display = 'none';
+            }
+        }
+
+        // --- 3. Message Loading and Display ---
+        function loadMessages() {
+            if (!isAuthReady || !db) return;
+
+            const messagesList = document.getElementById('messages-list');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const messagesQuery = query(collection(db, messageCollectionPath));
+
+            onSnapshot(messagesQuery, (snapshot) => {
+                loadingIndicator.style.display = 'none';
+                messagesList.innerHTML = ''; 
+
+                const messages = [];
+                snapshot.forEach(doc => {
+                    messages.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Sort messages by timestamp (newest first)
+                messages.sort((a, b) => b.timestamp - a.timestamp);
+
+                if (messages.length === 0) {
+                    messagesList.innerHTML = '<p class="text-center text-gray-500 pt-4">Be the first to leave Bobby a wish!</p>';
+                    return;
+                }
+
+                messages.forEach(message => {
+                    const messageElement = document.createElement('div');
+                    // Ensure the message display styling uses the defined CSS variables/classes
+                    messageElement.className = 'p-4 bg-paper-color rounded-lg shadow-sm border-l-4 border-soft-gold/70';
+                    
+                    const senderId = message.userId;
+                    const isCurrentUser = senderId === userId;
+                    const senderDisplay = isCurrentUser ? 'You (The Creator)' : (senderId ? senderId.substring(0, 8) + '...' : 'Anonymous');
+                    
+                    const timestamp = message.timestamp ? new Date(message.timestamp.seconds * 1000).toLocaleString() : 'Just now';
+
+                    messageElement.innerHTML = `
+                        <p class="font-body text-gray-700 leading-relaxed">${message.text}</p>
+                        <p class="mt-2 text-xs text-gray-500 font-mono">
+                            <span class="text-soft-gold font-semibold">${senderDisplay}</span> 
+                            <span class="ml-2">| ${timestamp}</span>
+                        </p>
+                    `;
+                    messagesList.appendChild(messageElement);
+                });
+            }, (error) => {
+                console.error("Error listening to messages:", error);
+                document.getElementById('error-message').textContent = "Real-time message updates failed.";
+                document.getElementById('error-message').classList.remove('hidden');
+            });
+        }
+
+        // --- 4. Message Submission ---
+        document.getElementById('message-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const messageInput = document.getElementById('message-text');
+            const messageText = messageInput.value.trim();
+
+            if (!messageText || !isAuthReady || !db) {
+                console.warn("Message board not ready or message is empty.");
+                return;
+            }
+
+            try {
+                // Exponential backoff logic for retries
+                const MAX_RETRIES = 3;
+                let retries = 0;
+                let success = false;
+                
+                while (retries < MAX_RETRIES && !success) {
+                    try {
+                        await addDoc(collection(db, messageCollectionPath), {
+                            text: messageText,
+                            userId: userId,
+                            timestamp: serverTimestamp()
+                        });
+                        success = true;
+                    } catch (error) {
+                        retries++;
+                        if (retries < MAX_RETRIES) {
+                            const delay = Math.pow(2, retries) * 1000; // 2s, 4s, 8s
+                            await new Promise(res => setTimeout(res, delay));
+                        } else {
+                            throw error; // Throw after max retries
+                        }
+                    }
+                }
+                
+                if (success) {
+                    messageInput.value = ''; // Clear input on success
+                }
+            } catch (error) {
+                console.error("Error adding message:", error);
+                // Simple error display without using alert()
+                document.getElementById('error-message').textContent = "Failed to send message after multiple retries.";
+                document.getElementById('error-message').classList.remove('hidden');
+            }
+        });
+
+        // --- 5. Envelope Click Handler (Keep existing) ---
+        document.querySelector('.envelope-wrapper').addEventListener('click', function() {
+            const wrapper = this;
+            const instruction = document.querySelector('.instruction');
+            const gallery = document.querySelector('.gallery-container');
+            const flowerContainer = document.getElementById('flower-container');
+
+            // Only open the envelope once
+            if (!wrapper.classList.contains('open')) {
+                wrapper.classList.add('open');
+                
+                // --- FLOWER FALL ACTION ---
+                createFlowers(); // Generate the elements with random positions/delays
+                flowerContainer.classList.add('animate-flowers');
+                // Remove the flowers after animation finishes (7 seconds max duration)
+                setTimeout(() => {
+                    flowerContainer.classList.remove('animate-flowers');
+                    flowerContainer.innerHTML = '';
+                }, 7000);
+                // ---------------------------
+
+                // Hide instruction immediately
+                instruction.style.display = 'none';
+
+                // After a short delay to let the envelope open animation finish,
+                // apply the class that triggers the gallery reveal animation.
+                setTimeout(() => {
+                    gallery.style.opacity = '1';
+                    gallery.style.transform = 'translateY(0)';
+                    gallery.style.pointerEvents = 'auto';
+
+                    // Re-position the envelope off-screen so the user can see the gallery
+                    wrapper.style.position = 'fixed';
+                    wrapper.style.top = '-100vh'; 
+
+                }, 800); // 800ms matches the envelope animation duration
+            }
+        });
+
+        // Start Firebase Setup
+        setupFirebase();
+    </script>
+</body>
+</html>
